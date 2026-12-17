@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xiaozhi AI Robot - Firmware Center</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --card: #0f172a;
+      --card-border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #8b5cf6;
+      --cyan: #38bdf8;
+      --green: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 75% 25%, rgba(56, 189, 248, 0.12), transparent 40%),
+                  radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.15), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(12px);
+      background: rgba(8, 13, 26, 0.78);
+      border-bottom: 1px solid var(--card-border);
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      background: rgba(52, 211, 153, 0.1);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+      padding: 72px 0 56px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(36px, 5vw, 58px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 520px;
+      margin-bottom: 28px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      border: none;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-primary:hover,
+    .btn-secondary:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--card-border);
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(11, 18, 34, 0.95));
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .screen {
+      height: 180px;
+      border-radius: 16px;
+      background: #020617;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      margin-bottom: 24px;
+    }
+
+    .eye {
+      width: 46px;
+      height: 58px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #7dd3fc, #0ea5e9);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
+      animation: blink 4.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.12); }
+    }
+
+    .card h2 {
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 14px;
+    }
+
+    .spec-label {
+      color: var(--muted);
+    }
+
+    .spec-val {
+      font-weight: 600;
+    }
+
+    .spec-ready {
+      color: var(--green);
+    }
+
+    .section {
+      padding: 40px 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .info-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .info-card h3 {
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .info-card ol,
+    .info-card ul {
+      padding-left: 20px;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .info-card li {
+      margin-bottom: 8px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 36px 0 48px;
+    }
+
+    @media (max-width: 860px) {
+      .hero,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#firmware">
+        <div class="logo">AI</div>
+        <div>
+          <div class="brand-title">Xiaozhi Robot AI</div>
+          <div class="brand-sub">Firmware Center</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#firmware">Firmware</a>
+        <a href="#yeu-cau">Chuẩn bị</a>
+        <a href="#huong-dan">Hướng dẫn</a>
+        <span class="status-pill"><span class="dot"></span>Website hoạt động</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="firmware" class="hero">
+      <div>
+        <div class="eyebrow">ESP32-S3 Web Flasher</div>
+        <h1>Nạp firmware Robot AI chỉ bằng một nút bấm</h1>
+        <p class="subtitle">Kết nối mạch ESP32-S3 qua cáp USB và nạp trực tiếp ngay trên trình duyệt, không cần cài ESP-IDF hay công cụ dòng lệnh.</p>
+        <div class="actions">
+          <esp-web-install-button manifest="./manifest.json">
+            <button slot="activate" class="btn-primary">Nạp firmware</button>
+          </esp-web-install-button>
+          <a class="btn-secondary" href="./firmware.bin" download>Tải file .BIN</a>
+        </div>
+        <div class="hint">Chọn đúng cổng USB Serial của ESP32-S3. Không rút cáp trong lúc đang nạp.</div>
+        <div class="badges">
+          <span class="badge">ESP32-S3</span>
+          <span class="badge">Offset 0x0</span>
+          <span class="badge">Stable v1.0.0</span>
+        </div>
+      </div>
+
+      <aside class="card">
+        <div class="screen" aria-hidden="true">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+        <h2>Xiaozhi AI Robot</h2>
+        <div class="spec-row">
+          <span class="spec-label">Firmware</span>
+          <span class="spec-val">v1.0.0 Stable</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Dung lượng</span>
+          <span class="spec-val" id="fw-size">—</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Chip</span>
+          <span class="spec-val">ESP32-S3</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Trạng thái</span>
+          <span class="spec-val spec-ready">Sẵn sàng nạp</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="grid-2">
+        <article id="yeu-cau" class="info-card">
+          <h3>Chuẩn bị trước khi nạp</h3>
+          <ul>
+            <li>Cáp USB truyền được dữ liệu (không phải cáp chỉ sạc).</li>
+            <li>Trình duyệt Google Chrome hoặc Microsoft Edge trên máy tính.</li>
+            <li>Driver USB-Serial phù hợp (CH340/CH341 hoặc CP210x) nếu máy chưa nhận cổng COM.</li>
+          </ul>
+        </article>
+        <article id="huong-dan" class="info-card">
+          <h3>Các bước nạp</h3>
+          <ol>
+            <li>Cắm mạch ESP32-S3 vào máy tính qua cổng USB.</li>
+            <li>Nhấn nút <strong>Nạp firmware</strong> và chọn đúng cổng Serial của mạch.</li>
+            <li>Nhấn <strong>Install</strong> và chờ quá trình ghi hoàn tất 100%.</li>
+            <li>Nếu mạch không tự vào chế độ nạp, giữ nút BOOT rồi nhấn RESET trước khi bấm kết nối.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Xiaozhi Robot AI Web Installer
+  </footer>
+
+  <script>
+    fetch("./firmware.bin", { method: "HEAD" })
+      .then((res) => {
+        const len = res.headers.get("content-length");
+        if (res.ok && len) {
+          const mb = (Number(len) / (1024 * 1024)).toFixed(2);
+          document.getElementById("fw-size").textContent = `${mb} MB`;
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
